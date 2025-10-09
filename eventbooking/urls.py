@@ -6,14 +6,10 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-
-    # หน้าแรกของเว็บ → เด้งไปหน้า login
     path('', RedirectView.as_view(pattern_name='accounts:login', permanent=False), name='root'),
 
     # auth
     path('accounts/', include(('accounts.urls', 'accounts'), namespace='accounts')),
-
-    # ย้ายหน้าหลักของระบบไปอยู่ใต้ /home/ (ชื่อ route ยังใช้ 'home' เหมือนเดิม)
     path('home/', include('reservation.urls')),
 ]
 

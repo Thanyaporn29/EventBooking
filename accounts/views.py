@@ -1,8 +1,54 @@
 # accounts/views.py
 from django.shortcuts import render, redirect
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from .forms import UserForm, ProfileForm
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
+
+from .forms import UserForm, ProfileForm
+
+@login_required
+def profile(request):
+    # อ่านโปรไฟล์ตัวเอง
+    profile = getattr(request.user, "profile", None)
+    return render(request, "Authen/profile.html", {"profile": profile})
+
+@login_required
+def profile_edit(request):
+    # สร้างโปรไฟล์ถ้ายังไม่มี (กันเคสผู้ใช้เก่า)
+    profile = getattr(request.user, "profile", None)
+    if profile is None:
+        from .models import Profile
+        profile = Profile.objects.create(user=request.user)
+
+    if request.method == "POST":
+        uform = UserForm(request.POST, instance=request.user)
+        pform = ProfileForm(request.POST, request.FILES, instance=profile)
+        if uform.is_valid() and pform.is_valid():
+            uform.save()
+            pform.save()
+            messages.success(request, "บันทึกการแก้ไขโปรไฟล์เรียบร้อยแล้ว", extra_tags="profile")
+            return redirect("accounts:profile")
+        else:
+            messages.error(request, "กรุณาตรวจสอบข้อมูลที่กรอก", extra_tags="profile")
+    else:
+        uform = UserForm(instance=request.user)
+        pform = ProfileForm(instance=profile)
+
+    return render(request, "Authen/profile_edit.html", {"uform": uform, "pform": pform})
+
+@login_required
+def profile_delete(request):
+    if request.method == "POST":
+        username = request.user.username
+        request.user.delete()
+        messages.success(request, f"ลบบัญชี {username} แล้ว", extra_tags="profile")
+        return redirect("home")  # <-- เปลี่ยนจาก login เป็น home
+    return render(request, "Authen/profile_delete_confirm.html")
+
+
+
 
 def login_view(request):
     # รองรับ next (ถ้าถูกบังคับให้ล็อกอินจากหน้าอื่น)
@@ -83,13 +129,16 @@ def register_view(request):
             last_name=last_name
         )
 
-        messages.success(request, 'สมัครสมาชิกสำเร็จ กรุณาเข้าสู่ระบบ')
-        return redirect('accounts:login')
+        # ✅ เพิ่ม tag เฉพาะกลุ่ม auth
+        messages.success(request, 'สมัครสมาชิกสำเร็จ กรุณาเข้าสู่ระบบ', extra_tags='auth')
+        return redirect('Authen:login')
 
-    # GET แสดงฟอร์มสมัคร (ว่างเปล่า)
     return render(request, 'Authen/register.html')
 
 
+@login_required
 def logout_view(request):
     logout(request)
     return redirect('accounts:login')
+
+

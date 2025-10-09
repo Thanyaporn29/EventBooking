@@ -11,39 +11,65 @@
 
   <style>
     :root{
-      --brand-dark: #0b3d91;        
-      --brand-dark-hover: #07306e; 
+      --brand-dark:#0b3d91; --brand-dark-hover:#07306e;
+      --chip-bg:#f1f5f9; --chip-active:#0d6efd; --chip-text:#0d6efd;
     }
     body { background:#f8f9fa; }
-    .navbar { box-shadow:0 2px 5px rgba(67,22,158,0.05); }
-    .navbar-brand.brand-dark{ color:var(--brand-dark) !important; }
-    .navbar-brand.brand-dark:hover,
-    .navbar-brand.brand-dark:focus{ color:var(--brand-dark-hover) !important; }
-    .card{
-      transition: transform .15s ease, box-shadow .15s ease;
-      border:none; border-radius:.75rem;
+
+    /* Navbar (คงเดิม) */
+    .navbar { background:#fff; box-shadow:0 2px 5px rgba(67,22,158,0.05); }
+    .navbar-brand.brand-dark{ color:var(--brand-dark) !important; font-weight:800 !important; }
+    .navbar-brand.brand-dark:hover,.navbar-brand.brand-dark:focus{ color:var(--brand-dark-hover) !important; }
+    .nav-profile{ display:inline-flex;align-items:center;gap:.6rem;padding:.25rem .5rem;border-radius:999px;background:#f8fafc;border:1px solid rgba(0,0,0,.06); }
+    .avatar{ width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#e9ecef;color:#495057;font-size:18px;}
+    .hello{ font-weight:700;color:#111; }
+
+    /* Search bar style */
+    .search-wrap{ background:#fff;border-radius:.75rem;box-shadow:0 6px 18px rgba(0,0,0,.06);padding:1rem; }
+    .form-control,.form-select{ border-radius:.6rem; }
+    .btn-rounded{ border-radius:999px; }
+
+    /* Filter chips */
+    .filter-chips { gap:.5rem; flex-wrap:wrap; }
+    .chip{
+      display:inline-flex;align-items:center;gap:.4rem;
+      padding:.45rem .9rem;border-radius:999px;border:1px solid #e2e8f0;
+      background:var(--chip-bg); color:#334155; text-decoration:none; font-weight:500;
+      transition:all .15s ease;
     }
-    .card:hover{ transform:translateY(-5px); box-shadow:0 8px 20px rgba(0,0,0,.1); }
-    .badge{ font-weight:500; }
-    .form-select, .form-control{ border-radius:.5rem; }
+    .chip:hover{ transform:translateY(-1px); box-shadow:0 4px 10px rgba(0,0,0,.06); }
+    .chip.active{ background:var(--chip-active); border-color:var(--chip-active); color:#fff; }
+
+    /* Venue cards (สไตล์ภาพตัวอย่าง) */
+    .card{
+      border:none;border-radius:1rem;overflow:hidden;background:#fff;
+      box-shadow:0 10px 25px rgba(0,0,0,.08); transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .card:hover{ transform:translateY(-6px); box-shadow:0 18px 35px rgba(0,0,0,.12); }
+    .card-img-top{ height:190px; object-fit:cover; }
+    .badge-soft{
+      background:#ecf2ff; color:#3b5bdb; font-weight:600;
+      border:1px solid rgba(59,91,219,.25);
+    }
+    .card-meta{ color:#6b7280; font-size:.92rem; }
+    .btn-pill-sm{ border-radius:999px; padding:.4rem .85rem; font-weight:600; }
   </style>
 </head>
 <body>
 
 <!-- Navbar -->
-<nav class="navbar navbar-expand-lg bg-white shadow-sm">
+<nav class="navbar navbar-expand-lg">
   <div class="container">
-    <!-- โลโก้ -->
-    <a class="navbar-brand fw-bold brand-dark" href="{% url 'home' %}">EventBooking</a>
+    <a class="navbar-brand brand-dark" href="{% url 'home' %}">
+      <i class="bi bi-calendar3 me-2"></i>EventBooking
+    </a>
 
-    <!-- ปุ่ม toggle บนมือถือ -->
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
 
     <div id="mainNav" class="collapse navbar-collapse">
       <ul class="navbar-nav ms-auto align-items-center gap-3">
-        <!-- เมนู -->
         <li class="nav-item">
           <a class="nav-link{% if request.path == '/' %} active{% endif %}" href="{% url 'home' %}">หน้าแรก</a>
         </li>
@@ -52,32 +78,20 @@
           <li class="nav-item">
             <a class="nav-link{% if request.path == '/my-bookings/' %} active{% endif %}" href="{% url 'my_bookings' %}">การจองของฉัน</a>
           </li>
-
-          <!-- เส้นคั่น | -->
-          <li class="nav-item">
-            <span class="text-muted">|</span>
+          <li class="nav-item d-flex align-items-center">
+            <a href="{% url 'accounts:profile' %}" class="nav-profile text-decoration-none">
+              <span class="avatar"><i class="bi bi-person-fill"></i></span>
+              <span class="hello">Hello,{% if request.user.first_name %} {{ request.user.first_name }}{% else %} {{ request.user.username }}{% endif %}</span>
+            </a>
           </li>
-
-          <!-- Hello, User -->
           <li class="nav-item">
-            <span class="nav-link disabled text-dark fw-semibold">
-              Hello, {% if request.user.first_name %}{{ request.user.first_name }}{% else %}{{ request.user.username }}{% endif %}
-            </span>
-          </li>
-
-          <!-- ปุ่มออกจากระบบ (สีแดง) -->
-          <li class="nav-item">
-            <a class="btn btn-danger btn-sm rounded-pill ms-2" href="{% url 'accounts:logout' %}">
+            <a class="btn btn-danger btn-sm rounded-pill" href="{% url 'accounts:logout' %}">
               <i class="bi bi-box-arrow-right"></i> ออกจากระบบ
             </a>
           </li>
         {% else %}
-          <li class="nav-item">
-            <a class="btn btn-outline-primary btn-sm rounded-pill me-2" href="{% url 'accounts:login' %}">เข้าสู่ระบบ</a>
-          </li>
-          <li class="nav-item">
-            <a class="btn btn-primary btn-sm rounded-pill" href="{% url 'accounts:register' %}">สมัครสมาชิก</a>
-          </li>
+          <li class="nav-item"><a class="btn btn-outline-primary btn-sm rounded-pill me-2" href="{% url 'accounts:login' %}">เข้าสู่ระบบ</a></li>
+          <li class="nav-item"><a class="btn btn-primary btn-sm rounded-pill" href="{% url 'accounts:register' %}">สมัครสมาชิก</a></li>
         {% endif %}
       </ul>
     </div>
@@ -85,44 +99,57 @@
 </nav>
 
 <div class="container py-5">
-  <!-- ฟอร์มค้นหา/กรอง -->
-  <form class="row g-2 mb-4" method="get">
-    <div class="col-sm-6">
+
+  <!-- ค้นหา + หมวด (เหมือนภาพแรก) -->
+  <form class="search-wrap row g-2 align-items-center mb-4" method="get">
+    <div class="col-12 col-lg-7">
       <input name="q" value="{{ q }}" class="form-control" placeholder="🔍 ค้นหา (ชื่อ/สถานที่)">
     </div>
-    <div class="col-sm-4">
+    <div class="col-8 col-lg-3">
       <select name="category" class="form-select">
-        <option value="" {% if not category %}selected{% endif %}>ทุกหมวด</option>
+        <option value="" {% if not category %}selected{% endif %}>ทั้งหมด</option>
         <option value="stadium" {% if category == 'stadium' %}selected{% endif %}>สนามกีฬา</option>
         <option value="hall" {% if category == 'hall' %}selected{% endif %}>ห้องประชุม</option>
         <option value="auditorium" {% if category == 'auditorium' %}selected{% endif %}>หอประชุม</option>
         <option value="other" {% if category == 'other' %}selected{% endif %}>อื่น ๆ</option>
       </select>
     </div>
-    <div class="col-sm-2 d-grid">
-      <button class="btn btn-primary rounded-pill">ค้นหา</button>
+    <div class="col-4 col-lg-2 d-grid">
+      <button class="btn btn-primary btn-rounded btn-pill-sm py-2"><i class="bi bi-search me-1"></i> ค้นหา</button>
     </div>
   </form>
 
-  <!-- รายการสถานที่ -->
+  <!-- รายการสถานที่ (การ์ดเหมือนภาพสอง) -->
   <div class="row g-4">
     {% for v in venues %}
-      <div class="col-12 col-sm-6 col-lg-4">
-        <div class="card h-100 shadow-sm">
+      <div class="col-12 col-md-6 col-xl-4">
+        <div class="card h-100">
           {% if v.image %}
-            <img src="{{ v.image.url }}" class="card-img-top" style="height:200px;object-fit:cover;border-top-left-radius:.75rem;border-top-right-radius:.75rem" alt="{{ v.name }}">
+            <img src="{{ v.image.url }}" class="card-img-top" alt="{{ v.name }}">
           {% endif %}
+
           <div class="card-body d-flex flex-column">
             <div class="d-flex justify-content-between align-items-start mb-2">
-              <h5 class="card-title fw-semibold">{{ v.name }}</h5>
-              <span class="badge bg-primary-subtle text-primary">
+              <h5 class="fw-semibold mb-0">{{ v.name }}</h5>
+              <span class="badge badge-soft">
                 {% if v.category == 'stadium' %}สนามกีฬา{% elif v.category == 'hall' %}ห้องประชุม{% elif v.category == 'auditorium' %}หอประชุม{% else %}อื่น ๆ{% endif %}
               </span>
             </div>
-            <div class="text-muted small mb-3"><i class="bi bi-geo-alt"></i> {{ v.location }}</div>
-            <div class="mt-auto d-grid gap-2">
-              <a class="btn btn-outline-primary rounded-pill" href="{% url 'venue_detail' v.id %}">ดูรายละเอียด</a>
-              <a class="btn btn-primary rounded-pill" href="{% url 'booking_create' v.id %}">จองสถานที่</a>
+
+            <div class="card-meta mb-1">
+              <i class="bi bi-geo-alt me-1"></i> {{ v.location }}
+            </div>
+            <div class="card-meta mb-3">
+              <i class="bi bi-people me-1"></i> ความจุ: {% if v.capacity %}{{ v.capacity }} คน{% else %}-{% endif %}
+            </div>
+
+            <div class="mt-auto d-flex gap-2 justify-content-end">
+              <a class="btn btn-outline-primary btn-pill-sm" href="{% url 'venue_detail' v.id %}">
+                <i class="bi bi-eye me-1"></i> ดูรายละเอียด
+              </a>
+              <a class="btn btn-primary btn-pill-sm" href="{% url 'booking_create' v.id %}">
+                <i class="bi bi-bookmark-plus me-1"></i> จองเลย
+              </a>
             </div>
           </div>
         </div>
