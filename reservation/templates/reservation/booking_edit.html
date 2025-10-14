@@ -14,10 +14,13 @@
 </head>
 <body>
 
+{% url 'home' as home_url %}
+{% url 'reservation:my_bookings' as my_bookings_url %}
+
 <!-- Navbar -->
 <nav class="navbar navbar-expand-lg bg-white shadow-sm">
   <div class="container">
-    <a class="navbar-brand fw-bold brand-dark" href="{% url 'home' %}">EventBooking</a>
+    <a class="navbar-brand fw-bold brand-dark" href="{{ home_url }}">EventBooking</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
       <span class="navbar-toggler-icon"></span>
     </button>
@@ -25,18 +28,15 @@
     <div id="mainNav" class="collapse navbar-collapse">
       <ul class="navbar-nav ms-auto align-items-center gap-3">
         <li class="nav-item">
-          <a class="nav-link{% if request.path == '/' %} active{% endif %}" href="{% url 'home' %}">หน้าแรก</a>
+          <a class="nav-link{% if request.path == home_url %} active{% endif %}" href="{{ home_url }}">หน้าแรก</a>
         </li>
         {% if request.user.is_authenticated %}
           <li class="nav-item">
-            <a class="nav-link{% if request.path == '/my-bookings/' %} active{% endif %}" href="{% url 'my_bookings' %}">การจองของฉัน</a>
+            <a class="nav-link{% if request.path == my_bookings_url %} active{% endif %}" href="{{ my_bookings_url }}">การจองของฉัน</a>
           </li>
           <li class="nav-item d-flex align-items-center">
             <a href="{% url 'accounts:profile' %}" class="nav-profile text-decoration-none d-inline-flex align-items-center">
               <span class="avatar me-2" style="width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#e9ecef;color:#495057;font-size:18px;">
-                <!-- ถ้ามีรูปจริง ใช้:
-                <img src="{{ request.user.profile.profile_img.url }}" class="rounded-circle" width="34" height="34" alt="">
-                -->
                 <i class="bi bi-person-fill"></i>
               </span>
               <span class="fw-semibold" style="color:#111;">
@@ -63,7 +63,7 @@
 </nav>
 
 <div class="container py-5">
-  <a href="{% url 'my_bookings' %}" class="btn btn-outline-primary btn-sm mb-4">
+  <a href="{{ my_bookings_url }}" class="btn btn-outline-primary btn-sm mb-4">
     <i class="bi bi-arrow-left"></i> กลับไปหน้าการจองของฉัน
   </a>
 
@@ -79,25 +79,22 @@
       <div class="row g-3">
         <div class="col-md-4">
           <label class="form-label fw-semibold">วันที่</label>
-          <input type="date" name="date" class="form-control"
-                 value="{{ booking.date|date:'Y-m-d' }}" required>
+          <input type="date" name="date" class="form-control" value="{{ booking.date|date:'Y-m-d' }}" required>
         </div>
         <div class="col-md-4">
           <label class="form-label fw-semibold">เวลาเริ่ม</label>
-          <input type="time" name="time_start" class="form-control"
-                 value="{{ booking.time_start|time:'H:i' }}" required>
+          <input type="time" name="time_start" class="form-control" value="{{ booking.time_start|time:'H:i' }}" required>
         </div>
         <div class="col-md-4">
           <label class="form-label fw-semibold">เวลาสิ้นสุด</label>
-          <input type="time" name="time_end" class="form-control"
-                 value="{{ booking.time_end|time:'H:i' }}" required>
+          <input type="time" name="time_end" class="form-control" value="{{ booking.time_end|time:'H:i' }}" required>
         </div>
       </div>
       <div class="mt-4">
         <button class="btn btn-warning px-4">
           <i class="bi bi-check-circle"></i> บันทึกการแก้ไข
         </button>
-        <a href="{% url 'my_bookings' %}" class="btn btn-outline-secondary ms-2">
+        <a href="{{ my_bookings_url }}" class="btn btn-outline-secondary ms-2">
           <i class="bi bi-x-circle"></i> ยกเลิก
         </a>
       </div>

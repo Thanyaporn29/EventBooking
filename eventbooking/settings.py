@@ -8,14 +8,12 @@ DEBUG = True
 ALLOWED_HOSTS: list[str] = []
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-    'reservation',
-    'accounts',
+    'django.contrib.admin','django.contrib.auth','django.contrib.contenttypes',
+    'django.contrib.sessions','django.contrib.messages','django.contrib.staticfiles',
+    'django.contrib.sites',                 # ✅ allauth ต้องมี
+    'allauth','allauth.account','allauth.socialaccount',
+    'allauth.socialaccount.providers.google',
+    'accounts','reservation',
 ]
 
 MIDDLEWARE = [
@@ -26,14 +24,15 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
 ]
 
 ROOT_URLCONF = 'eventbooking.urls'
 
 TEMPLATES = [{
     'BACKEND': 'django.template.backends.django.DjangoTemplates',
-    'DIRS': [BASE_DIR / 'templates'],  # จะมีหรือไม่มีก็ได้ ถ้าไม่มีโฟลเดอร์ templates กลาง
-    'APP_DIRS': True,                  # ✅ ต้องเป็น True
+    'DIRS': [BASE_DIR / 'templates'],
+    'APP_DIRS': True,
     'OPTIONS': {'context_processors': [
         'django.template.context_processors.request',
         'django.contrib.auth.context_processors.auth',
@@ -68,13 +67,41 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = 'static/'
-
 MEDIA_URL = "/media/"
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# ใช้ namespace ของแอป accounts
+# Redirects
 LOGIN_URL = 'accounts:login'
-LOGIN_REDIRECT_URL = 'home'
+LOGIN_REDIRECT_URL = 'home'      # กลับหน้า venues_list (/home/)
 LOGOUT_REDIRECT_URL = 'accounts:login'
+
+# allauth
+SITE_ID = 1
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'allauth.account.auth_backends.AuthenticationBackend',
+]
+
+ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_USERNAME_REQUIRED = False
+ACCOUNT_AUTHENTICATION_METHOD = 'email'
+ACCOUNT_EMAIL_VERIFICATION = 'none'
+
+# ทำให้กดปุ่มแล้วไปหน้าเลือกบัญชี Google ทันที (ไม่แสดงหน้าคั่น)
+SOCIALACCOUNT_LOGIN_ON_GET = True
+
+# ให้สร้างบัญชีอัตโนมัติเมื่อกลับมาจาก Google (ไม่ต้องกรอกแบบฟอร์มเพิ่ม)
+SOCIALACCOUNT_AUTO_SIGNUP = True
+
+# ขอบเขตที่ขอจาก Google
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "SCOPE": ["profile", "email"],
+        "AUTH_PARAMS": {
+            "access_type": "online",
+            "prompt": "select_account",   # ✅ บังคับให้ขึ้นหน้าเลือกบัญชี
+        },
+    }
+}

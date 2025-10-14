@@ -21,7 +21,7 @@
       background: #fff; 
       border-radius: 16px; 
       padding: 32px 28px; 
-      width: min(450px, 1000px); 
+      width: min(450px, 100%); 
       box-shadow: 0 6px 20px rgba(0,0,0,.08);
     }
 
@@ -71,9 +71,56 @@
     a.small {
       font-size: 0.85rem;
     }
+
+    /* ✅ ปุ่ม Google */
+    .btn-google {
+      background: #fff;
+      color: #3c4043;
+      border: 1px solid #dadce0;
+      border-radius: 10px;
+      font-weight: 500;
+      font-size: 1rem;
+      padding: 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease-in-out;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .btn-google:hover {
+      background: #f8f9fa;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+      color: #202124;
+    }
+
+    .btn-google svg {
+      margin-right: 8px;
+    }
+
+    .divider {
+      text-align: center;
+      margin: 1.5rem 0;
+      position: relative;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      position: absolute;
+      width: 45%;
+      height: 1px;
+      background: #ddd;
+      top: 50%;
+    }
+
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
   </style>
 </head>
 <body>
+  {% load socialaccount %}
+  {% url 'home' as home_url %}
+
   <div class="frame">
     <div class="text-center mb-3">
       <h2>EventBooking</h2>
@@ -82,20 +129,22 @@
 
     <form method="post" class="mt-4">
       {% csrf_token %}
-      <input type="hidden" name="next" value="{{ next }}">
+      <input type="hidden" name="next" value="{{ next|default:home_url }}">
 
       <div class="mb-3">
-        <label class="form-label">อีเมล</label>
-        <input type="text" name="username" class="form-control" placeholder="กรอกอีเมล">
+        <label class="form-label">อีเมล หรือ ชื่อผู้ใช้</label>
+        <input type="text" name="username" class="form-control" placeholder="กรอกอีเมลหรือชื่อผู้ใช้" required>
       </div>
 
       <div class="mb-2">
         <label class="form-label">รหัสผ่าน</label>
-        <input type="password" name="password" class="form-control" placeholder="กรอกรหัสผ่าน">
+        <input type="password" name="password" class="form-control" placeholder="กรอกรหัสผ่าน" required>
       </div>
 
-      {% if error %}
-        <div class="alert alert-danger mt-3 py-2">{{ error }}</div>
+      {% if errors %}
+        <div class="alert alert-danger mt-3 py-2">
+          {% for e in errors %}<div>{{ e }}</div>{% endfor %}
+        </div>
       {% endif %}
 
       <div class="d-flex justify-content-end my-2">
@@ -105,10 +154,35 @@
       <button class="btn btn-primary w-100 submit-btn" type="submit">เข้าสู่ระบบ</button>
     </form>
 
-    <div class="text-center mt-3">
+    <div class="divider">
+      <span class="text-muted bg-white px-2">หรือ</span>
+    </div>
+
+    <!-- ✅ ปุ่มเข้าสู่ระบบด้วย Google -->
+    <div class="text-center">
+      <!--
+        ✅ ปุ่มนี้ทำให้:
+        1. ไปหน้าเลือกบัญชี Google ทันที (ข้ามหน้าคั่น)
+        2. ล็อกอินอัตโนมัติเมื่อเลือกบัญชี
+        3. เด้งกลับหน้า /home/ (venues_list)
+      -->
+      <a href="{% provider_login_url 'google' process='login' next=home_url %}" class="btn btn-google w-100">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="22px" height="22px">
+          <path fill="#EA4335" d="M24 9.5c3.4 0 6.3 1.1 8.6 3.2l6.4-6.4C34.8 2.3 29.8 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.5 5.8C11.9 12.1 17.4 9.5 24 9.5z"/>
+          <path fill="#34A853" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9.1h12.5c-.5 2.9-2.1 5.4-4.6 7.1l7.1 5.6c4.1-3.7 7.1-9.2 7.1-17.3z"/>
+          <path fill="#FBBC05" d="M10.1 28.9c-1-2.9-1-6.1 0-9l-7.5-5.8C.9 18.6 0 21.2 0 24s.9 5.4 2.6 9.9l7.5-5z"/>
+          <path fill="#4285F4" d="M24 48c6.5 0 12-2.1 16-5.7l-7.1-5.6c-2 1.3-4.6 2.1-7.3 2.1-6.6 0-12.1-4.4-14.1-10.5l-7.5 5C6.6 42.6 14.6 48 24 48z"/>
+        </svg>
+        เข้าสู่ระบบด้วย Google
+      </a>
+    </div>
+
+    <div class="text-center mt-4">
       <small class="text-muted">ยังไม่มีบัญชีผู้ใช้ ?</small> 
       <a href="{% url 'accounts:register' %}">สมัครสมาชิก</a>
     </div>
   </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

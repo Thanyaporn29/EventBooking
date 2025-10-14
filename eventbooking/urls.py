@@ -1,16 +1,26 @@
+# eventbooking/urls.py
 from django.contrib import admin
 from django.urls import path, include
 from django.views.generic import RedirectView
 from django.conf import settings
 from django.conf.urls.static import static
 
+# ✅ ใช้ view ตรงเพื่อผูกชื่อ 'home'
+from reservation import views as rviews
+
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', RedirectView.as_view(pattern_name='accounts:login', permanent=False), name='root'),
 
-    # auth
-    path('accounts/', include(('accounts.urls', 'accounts'), namespace='accounts')),
+    # ใครเข้า '/' ให้ไปหน้า login ของเรา
+    path('', RedirectView.as_view(pattern_name='accounts:login', permanent=False), name='root'),
+    path('home/', rviews.venues_list, name='home'),
     path('home/', include('reservation.urls')),
+
+    # เส้นทางบัญชีผู้ใช้ของคุณ
+    path('accounts/', include(('accounts.urls', 'accounts'), namespace='accounts')),
+
+    # ✅ allauth (จำเป็นสำหรับปุ่ม Google)
+    path('accounts/', include('allauth.urls')),
 ]
 
 if settings.DEBUG:

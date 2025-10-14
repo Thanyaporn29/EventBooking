@@ -2,21 +2,21 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from .forms import UserForm, ProfileForm
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from .forms import UserForm, ProfileForm
+
 
 @login_required
 def profile(request):
-    # อ่านโปรไฟล์ตัวเอง
     profile = getattr(request.user, "profile", None)
     return render(request, "Authen/profile.html", {"profile": profile})
 
+
 @login_required
 def profile_edit(request):
-    # สร้างโปรไฟล์ถ้ายังไม่มี (กันเคสผู้ใช้เก่า)
     profile = getattr(request.user, "profile", None)
     if profile is None:
         from .models import Profile
@@ -30,13 +30,13 @@ def profile_edit(request):
             pform.save()
             messages.success(request, "บันทึกการแก้ไขโปรไฟล์เรียบร้อยแล้ว", extra_tags="profile")
             return redirect("accounts:profile")
-        else:
-            messages.error(request, "กรุณาตรวจสอบข้อมูลที่กรอก", extra_tags="profile")
+        messages.error(request, "กรุณาตรวจสอบข้อมูลที่กรอก", extra_tags="profile")
     else:
         uform = UserForm(instance=request.user)
         pform = ProfileForm(instance=profile)
 
     return render(request, "Authen/profile_edit.html", {"uform": uform, "pform": pform})
+
 
 @login_required
 def profile_delete(request):
@@ -44,22 +44,23 @@ def profile_delete(request):
         username = request.user.username
         request.user.delete()
         messages.success(request, f"ลบบัญชี {username} แล้ว", extra_tags="profile")
-        return redirect("home")  # <-- เปลี่ยนจาก login เป็น home
+        # ✅ ใช้ path ตรง ชัวร์สุดกับโครงสร้างปัจจุบัน
+        return redirect("/home/")
     return render(request, "Authen/profile_delete_confirm.html")
 
 
-
-
 def login_view(request):
-    # รองรับ next (ถ้าถูกบังคับให้ล็อกอินจากหน้าอื่น)
-    next_url = request.GET.get('next') or request.POST.get('next') or 'home'
+    # ดึง next จาก GET/POST แล้ว normalize
+    raw_next = request.POST.get('next') or request.GET.get('next')
+    if raw_next in (None, '', 'None'):
+        raw_next = None
 
     if request.method == 'POST':
         ident = (request.POST.get('email') or request.POST.get('username') or '').strip()
         password = request.POST.get('password') or ''
 
+        # รองรับล็อกอินด้วยอีเมล โดย map เป็น username ก่อน authenticate
         username_to_auth = ident
-        # ถ้ากรอกอีเมล ให้ map เป็น username ก่อน authenticate
         if '@' in ident:
             try:
                 user_obj = User.objects.get(email__iexact=ident)
@@ -70,18 +71,21 @@ def login_view(request):
         user = authenticate(request, username=username_to_auth, password=password)
         if user is not None:
             login(request, user)
-            return redirect(next_url)
+            # อนุญาต redirect เฉพาะภายในโดเมนเดียวกัน
+            if raw_next and url_has_allowed_host_and_scheme(raw_next, allowed_hosts={request.get_host()}):
+                return redirect(raw_next)
+            # ✅ fallback ไปหน้า list สถานที่ (ใช้ path ตรง)
+            return redirect('/home/')
 
-        # ส่ง error กลับหน้า login
+        # ล็อกอินไม่ผ่าน
         return render(request, 'Authen/login.html', {
-            'next': next_url,
+            'next': raw_next,
             'errors': ['อีเมล/ชื่อผู้ใช้ หรือรหัสผ่านไม่ถูกต้อง'],
-            # ถ้าไม่อยากให้ขึ้นค่าเดิมที่ช่อง login ด้วย ให้คอมเมนต์บรรทัดด้านล่างนี้
             'email': ident,
         })
 
-    # GET แสดงฟอร์ม
-    return render(request, 'Authen/login.html', {'next': next_url})
+    # GET -> แสดงฟอร์ม login
+    return render(request, 'Authen/login.html', {'next': raw_next})
 
 
 def register_view(request):
@@ -118,10 +122,9 @@ def register_view(request):
                 errors.append('ไม่สามารถสร้างชื่อผู้ใช้จากอีเมลได้')
 
         if errors:
-            # ไม่ส่งค่าที่กรอกกลับไป — ช่องจะว่างเสมอ (กัน auto-fill จำค่าชุดก่อนหน้า)
             return render(request, 'Authen/register.html', {'errors': errors})
 
-        user = User.objects.create_user(
+        User.objects.create_user(
             username=username,
             email=email,
             password=pw1,
@@ -129,9 +132,8 @@ def register_view(request):
             last_name=last_name
         )
 
-        # ✅ เพิ่ม tag เฉพาะกลุ่ม auth
         messages.success(request, 'สมัครสมาชิกสำเร็จ กรุณาเข้าสู่ระบบ', extra_tags='auth')
-        return redirect('Authen:login')
+        return redirect('accounts:login')
 
     return render(request, 'Authen/register.html')
 
@@ -140,5 +142,3 @@ def register_view(request):
 def logout_view(request):
     logout(request)
     return redirect('accounts:login')
-
-

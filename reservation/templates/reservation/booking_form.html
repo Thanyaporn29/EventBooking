@@ -16,23 +16,13 @@
       --sep: rgba(0,0,0,.06);
     }
     body { background:#f8f9fa; }
-
-    /* Navbar */
     .navbar { background:#fff; box-shadow:0 2px 5px rgba(67,22,158,0.05); }
     .navbar-brand.brand-dark{ color:var(--brand-dark) !important; font-weight:800 !important; }
     .navbar-brand.brand-dark:hover,
     .navbar-brand.brand-dark:focus{ color:var(--brand-dark-hover) !important; }
 
-    .nav-profile{
-      display:inline-flex; align-items:center; gap:.6rem;
-      padding:.25rem .5rem; border-radius:999px;
-      background:#f8fafc; border:1px solid var(--sep);
-    }
-    .avatar{
-      width:34px; height:34px; border-radius:50%;
-      display:inline-flex; align-items:center; justify-content:center;
-      background:#e9ecef; color:#495057; font-size:18px;
-    }
+    .nav-profile{ display:inline-flex; align-items:center; gap:.6rem; padding:.25rem .5rem; border-radius:999px; background:#f8fafc; border:1px solid var(--sep); }
+    .avatar{ width:34px; height:34px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:#e9ecef; color:#495057; font-size:18px; }
     .hello{ font-weight:700; color:#111; }
 
     .card { border: none; border-radius: .75rem; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
@@ -41,10 +31,13 @@
 </head>
 <body>
 
+{% url 'home' as home_url %}
+{% url 'reservation:my_bookings' as my_bookings_url %}
+
 <!-- Navbar -->
 <nav class="navbar navbar-expand-lg">
   <div class="container">
-    <a class="navbar-brand brand-dark" href="{% url 'home' %}">
+    <a class="navbar-brand brand-dark" href="{{ home_url }}">
       <i class="bi bi-calendar3 me-2"></i>EventBooking
     </a>
 
@@ -55,23 +48,17 @@
     <div id="mainNav" class="collapse navbar-collapse">
       <ul class="navbar-nav ms-auto align-items-center gap-3">
         <li class="nav-item">
-          <a class="nav-link{% if request.path == '/' %} active{% endif %}" href="{% url 'home' %}">หน้าแรก</a>
+          <a class="nav-link{% if request.path == home_url %} active{% endif %}" href="{{ home_url }}">หน้าแรก</a>
         </li>
 
         {% if request.user.is_authenticated %}
           <li class="nav-item">
-            <a class="nav-link{% if request.path == '/my-bookings/' %} active{% endif %}" href="{% url 'my_bookings' %}">การจองของฉัน</a>
+            <a class="nav-link{% if request.path == my_bookings_url %} active{% endif %}" href="{{ my_bookings_url }}">การจองของฉัน</a>
           </li>
 
-          <!-- โปรไฟล์ + Hello -->
           <li class="nav-item d-flex align-items-center">
             <a href="{% url 'accounts:profile' %}" class="nav-profile text-decoration-none">
-              <span class="avatar">
-                <!-- ถ้ามีรูปจริง ใช้:
-                <img src="{{ request.user.profile.profile_img.url }}" class="rounded-circle" width="34" height="34" alt="">
-                -->
-                <i class="bi bi-person-fill"></i>
-              </span>
+              <span class="avatar"><i class="bi bi-person-fill"></i></span>
               <span class="hello">
                 Hello,{% if request.user.first_name %} {{ request.user.first_name }}{% else %} {{ request.user.username }}{% endif %}
               </span>
@@ -97,7 +84,7 @@
 </nav>
 
 <div class="container py-5">
-  <a href="{% url 'home' %}" class="btn btn-outline-primary btn-sm mb-4">
+  <a href="{{ home_url }}" class="btn btn-outline-primary btn-sm mb-4">
     <i class="bi bi-arrow-left"></i> ย้อนกลับ
   </a>
 
