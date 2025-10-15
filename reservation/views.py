@@ -1,4 +1,3 @@
-# reservation/views.py
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
@@ -38,7 +37,7 @@ def venue_detail(request, pk):
     upcoming = (
         Booking.objects
         .filter(venue=venue)
-        .order_by('date', 'time_start')[:20]  # ดึงรายการจองล่วงหน้า ของสถานที่นั้น 20 รายการ
+        .order_by('date', 'time_start')[:20]
     )
     return render(request, 'reservation/venue_detail.html', {
         'venue': venue,
@@ -61,7 +60,7 @@ def booking_create(request, pk):
             messages.error(request, 'กรุณากรอกวันที่และเวลาให้ครบ', extra_tags='booking')
             return render(request, 'reservation/booking_form.html', {'venue': venue})
 
-        # ตรวจลำดับเวลา (time field จะเปรียบเทียบได้ตรง ๆ)
+        # ตรวจลำดับเวลา
         if time_end <= time_start:
             messages.error(request, 'เวลาสิ้นสุดต้องมากกว่าเวลาเริ่ม', extra_tags='booking')
             return render(request, 'reservation/booking_form.html', {'venue': venue})
@@ -86,7 +85,7 @@ def booking_create(request, pk):
                 status='pending',
             )
             messages.success(request, 'ส่งคำขอจองแล้ว', extra_tags='booking')
-            return redirect('my_bookings')
+            return redirect('reservation:my_bookings')   # ✅ แก้ตรงนี้
 
     return render(request, 'reservation/booking_form.html', {'venue': venue})
 
@@ -103,7 +102,7 @@ def booking_edit(request, pk):
         start_dt = timezone.make_aware(start_dt, timezone.get_current_timezone())
     if start_dt <= timezone.now():
         messages.error(request, 'ไม่สามารถแก้ไขการจองที่เริ่มไปแล้ว', extra_tags='booking')
-        return redirect('my_bookings')
+        return redirect('reservation:my_bookings')      # ✅ แก้ตรงนี้
 
     if request.method == 'POST':
         date = request.POST.get('date')
@@ -136,7 +135,7 @@ def booking_edit(request, pk):
             booking.status = 'pending'  # รีเซ็ตสถานะกลับไปตรวจสอบใหม่
             booking.save(update_fields=['date', 'time_start', 'time_end', 'status'])
             messages.success(request, 'แก้ไขการจองเรียบร้อยแล้ว', extra_tags='booking')
-            return redirect('my_bookings')
+            return redirect('reservation:my_bookings')  # ✅ แก้ตรงนี้
 
     return render(request, 'reservation/booking_edit.html', {'booking': booking, 'venue': venue})
 
@@ -159,7 +158,7 @@ def booking_cancel(request, pk):
 
     if request.method != 'POST':
         messages.error(request, 'วิธีการเรียกไม่ถูกต้อง', extra_tags='booking')
-        return redirect('my_bookings')
+        return redirect('reservation:my_bookings')      # ✅ แก้ตรงนี้
 
     # กันไม่ให้ยกเลิกถ้าเลยเวลาเริ่มแล้ว
     start_dt = datetime.combine(booking.date, booking.time_start)
@@ -168,13 +167,13 @@ def booking_cancel(request, pk):
 
     if start_dt <= timezone.now():
         messages.error(request, 'ไม่สามารถยกเลิกการจองที่เริ่มไปแล้ว', extra_tags='booking')
-        return redirect('my_bookings')
+        return redirect('reservation:my_bookings')      # ✅ แก้ตรงนี้
 
     if booking.status == 'cancelled':
         messages.info(request, 'รายการนี้ถูกยกเลิกไปแล้ว', extra_tags='booking')
-        return redirect('my_bookings')
+        return redirect('reservation:my_bookings')      # ✅ แก้ตรงนี้
 
     booking.status = 'cancelled'
     booking.save(update_fields=['status'])
     messages.success(request, 'ยกเลิกการจองเรียบร้อยแล้ว', extra_tags='booking')
-    return redirect('my_bookings')
+    return redirect('reservation:my_bookings')          # ✅ แก้ตรงนี้

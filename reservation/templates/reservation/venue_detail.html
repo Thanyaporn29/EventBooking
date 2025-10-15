@@ -37,10 +37,10 @@
           <a class="nav-link{% if request.path == home_url %} active{% endif %}" href="{{ home_url }}">หน้าแรก</a>
         </li>
         {% if request.user.is_authenticated %}
-          <li class="nav-item">
+          <li class="nav-item"> 
             <a class="nav-link{% if request.path == my_bookings_url %} active{% endif %}" href="{{ my_bookings_url }}">การจองของฉัน</a>
           </li>
-          <li class="nav-item"><span class="text-muted">|</span></li>
+          <li class="nav-item"><span class="text-muted">|</span></li> 
 
           <li class="nav-item d-flex align-items-center">
             <a href="{% url 'accounts:profile' %}" class="nav-profile text-decoration-none d-inline-flex align-items-center">

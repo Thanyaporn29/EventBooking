@@ -1,4 +1,3 @@
-# eventbooking/urls.py
 from django.contrib import admin
 from django.urls import path, include
 from django.views.generic import RedirectView
@@ -13,7 +12,11 @@ urlpatterns = [
 
     # ใครเข้า '/' ให้ไปหน้า login ของเรา
     path('', RedirectView.as_view(pattern_name='accounts:login', permanent=False), name='root'),
+
+    # ✅ คง 'home' ระดับโปรเจกต์
     path('home/', rviews.venues_list, name='home'),
+
+    # ✅ include เส้นทางย่อยของ reservation (มี namespace = 'reservation' เพราะใน reservation/urls.py มี app_name)
     path('home/', include('reservation.urls')),
 
     # เส้นทางบัญชีผู้ใช้ของคุณ

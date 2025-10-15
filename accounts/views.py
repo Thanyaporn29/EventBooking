@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.utils.http import url_has_allowed_host_and_scheme
-
+from django.urls import reverse
 from .forms import UserForm, ProfileForm
 
 
@@ -41,13 +41,13 @@ def profile_edit(request):
 @login_required
 def profile_delete(request):
     if request.method == "POST":
-        username = request.user.username
-        request.user.delete()
-        messages.success(request, f"ลบบัญชี {username} แล้ว", extra_tags="profile")
-        # ✅ ใช้ path ตรง ชัวร์สุดกับโครงสร้างปัจจุบัน
-        return redirect("/home/")
-    return render(request, "Authen/profile_delete_confirm.html")
-
+        user_obj = request.user
+        username = user_obj.username
+        logout(request)          # ออกจากระบบก่อน
+        user_obj.delete()        # แล้วค่อยลบผู้ใช้
+        from django.urls import reverse
+        return redirect(f"{reverse('accounts:login')}?deleted=1&u={username}")
+    return redirect("accounts:profile")
 
 def login_view(request):
     # ดึง next จาก GET/POST แล้ว normalize
